@@ -1,0 +1,20 @@
+groups:
+  - name: server-alerts
+    rules:
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage detected"
+          description: "CPU usage is above 80%. First check: run top on the EC2 server."
+
+      - alert: ApplicationDown
+        expr: probe_success == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Test application is down"
+          description: "The application is not responding. First check: run docker ps and inspect the lab-app container."
